@@ -2075,7 +2075,8 @@
       "xpToLose": "XP you will lose: {xp}",
       "completedCards": "Cards completed: {completed} of {total}",
       "confirm": "Yes, abandon",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "completed": "Session abandoned."
     },
     "results": {
       "title": "Session Completed!",

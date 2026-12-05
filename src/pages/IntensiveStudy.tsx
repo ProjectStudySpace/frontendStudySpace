@@ -136,6 +136,8 @@ const IntensiveStudy: React.FC = () => {
   const [selectedDifficulty, setSelectedDifficulty] =
     useState<CardDifficulty | null>(null);
   const [abandonInfo, setAbandonInfo] = useState<AbandonInfo | null>(null);
+  const [abandonedNotice, setAbandonedNotice] =
+    useState<AbandonSessionResult | null>(null);
   const [sessionResults, setSessionResults] =
     useState<IntensiveSessionDetail | null>(null);
   const [sessionSummary, setSessionSummary] =
@@ -302,6 +304,7 @@ const IntensiveStudy: React.FC = () => {
       setShowAnswer(false);
       setSelectedDifficulty(null);
       setActiveSessionError(null);
+      setAbandonedNotice(null);
       setHydrated(true);
       setCurrentView(resumeViewFor(snapshot.phase));
     },
@@ -343,6 +346,7 @@ const IntensiveStudy: React.FC = () => {
     if (!selectedTopicId || !selectedIntensity) return;
 
     setActiveSessionError(null);
+    setAbandonedNotice(null);
 
     try {
       // Crear sesión
@@ -454,8 +458,9 @@ const IntensiveStudy: React.FC = () => {
     // after the view leaves ACTIVE/BREAK (REL-201). Pausing only after the
     // backend confirms keeps a failed abandon from freezing a live session.
     pomodoroTimer.pause();
-
-    setCurrentView("CONFIG");
+    handleBackToConfig();
+    setAbandonedNotice(outcome.data);
+    void fetchSessions();
   };
 
   // Abandonar sesión
@@ -829,6 +834,12 @@ const IntensiveStudy: React.FC = () => {
     setSelectedIntensity(null);
     setShowAnswer(false);
     setSelectedDifficulty(null);
+    setAbandonInfo(null);
+    setAbandonedNotice(null);
+    setSessionResults(null);
+    setSessionSummary(null);
+    setIntradayReviews([]);
+    setActiveSessionError(null);
     setHydrated(false);
     setCommandFailure(null);
     setCompletionOffered(false);
@@ -927,6 +938,7 @@ const IntensiveStudy: React.FC = () => {
                     }
 
                     setActiveSessionError(null);
+                    setAbandonedNotice(outcome.data);
                     await fetchSessions();
                   }}
                   className="px-3 py-1.5 text-xs font-medium text-red-700 dark:text-red-300 bg-red-100 dark:bg-red-800/50 rounded hover:bg-red-200 dark:hover:bg-red-700/50 transition-colors"
@@ -936,6 +948,32 @@ const IntensiveStudy: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Aviso tras abandonar sesión */}
+      {abandonedNotice && (
+        <div
+          role="status"
+          className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 flex items-start justify-between gap-4"
+        >
+          <div className="space-y-1">
+            <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
+              {abandonedNotice.message ||
+                t("intensiveStudy.abandon.completed", "Sesión abandonada.")}
+            </p>
+            {typeof abandonedNotice.xpLost === "number" && (
+              <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">
+                -{abandonedNotice.xpLost} XP
+              </p>
+            )}
+          </div>
+          <button
+            onClick={() => setAbandonedNotice(null)}
+            className="px-3 py-1.5 text-xs font-medium text-amber-800 dark:text-amber-200 bg-amber-100 dark:bg-amber-800/50 rounded hover:bg-amber-200 dark:hover:bg-amber-700/50 transition-colors"
+          >
+            {t("intensiveStudy.dismissError", "Descartar")}
+          </button>
         </div>
       )}
 
